@@ -697,6 +697,57 @@
     <!-- LOGIKA JAVASCRIPT (Obsługa 3 podstron i formularza wyceny) -->
     <script>
         /**
+         * Przełącza aktywną podstronę ('home', 'offer', 'contact'),
+         * aktualizuje style przycisków w menu i przewija na górę ekranu (lub do formularza).
+         */
+        function navigateTo(pageId, scrollToForm = false) {
+            // Ukryj wszystkie podstrony
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Pokaż wybraną podstronę
+            const targetSection = document.getElementById('page-' + pageId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Zaktualizuj aktywny przycisk w menu desktopowym
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-700');
+            });
+            const activeNav = document.getElementById('nav-' + pageId);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-700');
+                activeNav.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
+            }
+
+            // Zaktualizuj aktywny przycisk w menu mobilnym
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-900', 'text-white');
+                btn.classList.add('text-slate-700');
+            });
+            const activeMobNav = document.getElementById('mob-nav-' + pageId);
+            if (activeMobNav) {
+                activeMobNav.classList.remove('text-slate-700');
+                activeMobNav.classList.add('bg-slate-900', 'text-white');
+            }
+
+            // Przewijanie strony
+            if (scrollToForm && pageId === 'contact') {
+                setTimeout(() => {
+                    const quoteBox = document.getElementById('quote-box');
+                    if (quoteBox) {
+                        quoteBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }, 100);
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        /**
          * Obsługuje walidację i wysłanie formularza kontaktowego na adres tyronx1@int.pl
          * Wykorzystuje asynchroniczne żądanie FormSubmit AJAX oraz przygotowuje link mailto jako opcję awaryjną.
          */
@@ -812,40 +863,6 @@
                 const qtyInput = document.getElementById('quantity');
                 if (qtyInput) qtyInput.focus();
             }, 350);
-        }
-
-        /**
-         * Obsługuje walidację i wysłanie formularza wyceny druku
-         */
-        function handleQuoteSubmit(event) {
-            event.preventDefault();
-
-            const name = document.getElementById('client-name').value.trim();
-            const contact = document.getElementById('client-contact').value.trim();
-            const product = document.getElementById('product-type').value;
-            const quantity = document.getElementById('quantity').value.trim();
-            const errorBox = document.getElementById('form-error');
-
-            // Prosta walidacja wymaganych pól
-            if (!name || !contact || !quantity) {
-                errorBox.classList.remove('hidden');
-                return;
-            }
-
-            errorBox.classList.add('hidden');
-
-            // Ukryj formularz i pokaż spersonalizowane potwierdzenie
-            document.getElementById('quote-form').classList.add('hidden');
-            const successBox = document.getElementById('form-success');
-            const summaryText = document.getElementById('success-summary');
-
-            summaryText.innerHTML = `
-                Przyjęliśmy zapytanie od <strong>${escapeHtml(name)}</strong> dotyczące produktu: 
-                <span class="font-bold text-[#EC008C]">${escapeHtml(product)}</span> (nakład/wymiar: <strong>${escapeHtml(quantity)}</strong>). 
-                Wycenę prześlemy na podany kontakt: <strong>${escapeHtml(contact)}</strong>.
-            `;
-
-            successBox.classList.remove('hidden');
         }
 
         /**
