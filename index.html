@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMYK-TĘŻNIA | Drukarnia i Agencja Reklamowa Inowrocław – Od 2005 roku</title>
+    <!-- Ładowanie Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Ładowanie czcionki Inter z Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cmyk: {
+                            cyan: '#00AEEF',
+                            magenta: '#EC008C',
+                            yellow: '#FFF200',
+                            key: '#111827',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Niestandardowe style wspierające animacje przełączania podstron i dekoracje drukarskie */
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .page-section {
+            display: none;
+            animation: fadeInSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Wzór paserów drukarskich w tle */
+        .cmyk-grid-bg {
+            background-image: radial-gradient(#cbd5e1 1.25px, transparent 1.25px);
+            background-size: 24px 24px;
+        }
+
+        /* Kolorowy pasek CMYK */
+        .cmyk-bar {
+            background: linear-gradient(90deg, 
+                #00AEEF 0%, #00AEEF 25%, 
+                #EC008C 25%, #EC008C 50%, 
+                #FFD500 50%, #FFD500 75%, 
+                #111827 75%, #111827 100%
+            );
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col cmyk-grid-bg selection:bg-cmyk-magenta selection:text-white">
+
+    <!-- Górny dekoracyjny pasek w kolorach CMYK -->
+    <div class="h-2 w-full cmyk-bar sticky top-0 z-50"></div>
+
+    <!-- Pasek Nawigacyjny -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-2 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                
+                <!-- Logo Firmy (Kliknięcie przenosi na Stronę Główną) -->
+                <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <!-- Wektorowa ikona wzornika CMYK -->
+                    <div class="relative w-11 h-11 flex items-center justify-center rounded-2xl bg-slate-900 shadow-md group-hover:scale-105 transition-transform">
+                        <span class="w-4 h-4 rounded-full bg-[#00AEEF] absolute top-1.5 left-1.5 mix-blend-screen"></span>
+                        <span class="w-4 h-4 rounded-full bg-[#EC008C] absolute top-1.5 right-1.5 mix-blend-screen"></span>
+                        <span class="w-4 h-4 rounded-full bg-[#FFF200] absolute bottom-1.5 left-3.5 mix-blend-screen"></span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-black text-xl sm:text-2xl tracking-tight text-slate-900">CMYK<span class="text-[#EC008C]">-</span>TĘŻNIA</span>
+                            <span class="hidden sm:inline-block text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-300 text-slate-900">Od 2005</span>
+                        </div>
+                        <p class="text-xs font-medium text-slate-500">Drukarnia & Reklama • Inowrocław</p>
+                    </div>
+                </button>
+
+                <!-- Menu Nawigacyjne (Desktop) -->
+                <nav class="hidden md:flex items-center gap-2" aria-label="Główna nawigacja">
+                    <button onclick="navigateTo('home')" id="nav-home" class="nav-btn px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 bg-slate-900 text-white shadow-sm">
+                        Strona Główna
+                    </button>
+                    <button onclick="navigateTo('offer')" id="nav-offer" class="nav-btn px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 text-slate-700 hover:bg-sky-100 hover:text-sky-800">
+                        Oferta Druku
+                    </button>
+                    <button onclick="navigateTo('contact')" id="nav-contact" class="nav-btn px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 text-slate-700 hover:bg-pink-100 hover:text-pink-800">
+                        O nas i Kontakt
+                    </button>
+                </nav>
+
+                <!-- Przycisk Szybkiej Wyceny (Desktop) -->
+                <div class="hidden lg:block">
+                    <button onclick="navigateTo('contact', true)" class="px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-[#00AEEF] via-[#EC008C] to-amber-500 hover:opacity-95 shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                        Szybka wycena druku →
+                    </button>
+                </div>
+
+                <!-- Przycisk Menu Mobilnego -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-3 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 focus:outline-none" aria-label="Otwórz menu">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rozwijane Menu Mobilne -->
+            <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-100 space-y-2">
+                <button onclick="navigateTo('home'); toggleMobileMenu();" id="mob-nav-home" class="mob-nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white">
+                    1. Strona Główna
+                </button>
+                <button onclick="navigateTo('offer'); toggleMobileMenu();" id="mob-nav-offer" class="mob-nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100">
+                    2. Oferta Druku i Gadżetów
+                </button>
+                <button onclick="navigateTo('contact'); toggleMobileMenu();" id="mob-nav-contact" class="mob-nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100">
+                    3. O nas i Kontakt (Inowrocław)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- GŁÓWNY KONTENER TREŚCI (3 PODSTRONY) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- =====================================================================
+             PODSTRONA 1: STRONA GŁÓWNA
+             ===================================================================== -->
+        <section id="page-home" class="page-section active space-y-12">
+            
+            <!-- Sekcja Hero -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-8 sm:p-12 lg:p-16 shadow-2xl">
+                <!-- Kolorowe dekoracyjne kule w tle (efekt rozlanego tuszu CMYK) -->
+                <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#00AEEF]/30 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#EC008C]/30 blur-3xl pointer-events-none"></div>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-amber-300 text-xs sm:text-sm font-bold">
+                            <span>🏆</span>
+                            <span>Nieprzerwanie w Inowrocławiu od 2005 roku • Ponad 20 lat na rynku</span>
+                        </div>
+
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+                            Drukujemy reklamę, którą <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00AEEF] via-[#EC008C] to-amber-300">widać w całym Inowrocławiu!</span>
+                        </h1>
+
+                        <p class="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl">
+                            Od wizytówek i ulotek, przez potężne banery na płot, aż po pieczątki i firmowe kubki. Jesteśmy tradycyjną, solidną drukarnią i agencją reklamy fizycznej z serca Kujaw.
+                        </p>
+
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <button onclick="navigateTo('offer')" class="px-7 py-4 rounded-2xl font-extrabold text-base bg-[#EC008C] hover:bg-pink-600 text-white shadow-lg shadow-pink-600/30 transition-all transform hover:-translate-y-0.5">
+                                Sprawdź ofertę druku →
+                            </button>
+                            <button onclick="navigateTo('contact')" class="px-7 py-4 rounded-2xl font-extrabold text-base bg-white/10 hover:bg-white/20 text-white border border-white/25 transition-all">
+                                Odwiedź nas w Inowrocławiu
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Graficzna karta typograficzna CMYK (zamiast zdjęcia) -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+                            <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                                <span class="text-xs font-bold uppercase tracking-widest text-slate-300">Wzornik Jakości Druku</span>
+                                <span class="px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-bold">100% Poligrafia</span>
+                            </div>
+                            
+                            <!-- 4 paski kolorów CMYK -->
+                            <div class="grid grid-cols-4 gap-3">
+                                <div class="rounded-2xl bg-[#00AEEF] p-4 text-slate-950 font-black text-center shadow-md">
+                                    <div class="text-2xl">C</div>
+                                    <div class="text-[10px] uppercase tracking-wider mt-1">Cyjan</div>
+                                </div>
+                                <div class="rounded-2xl bg-[#EC008C] p-4 text-white font-black text-center shadow-md">
+                                    <div class="text-2xl">M</div>
+                                    <div class="text-[10px] uppercase tracking-wider mt-1">Magenta</div>
+                                </div>
+                                <div class="rounded-2xl bg-[#FFF200] p-4 text-slate-950 font-black text-center shadow-md">
+                                    <div class="text-2xl">Y</div>
+                                    <div class="text-[10px] uppercase tracking-wider mt-1">Yellow</div>
+                                </div>
+                                <div class="rounded-2xl bg-slate-950 border border-slate-700 p-4 text-white font-black text-center shadow-md">
+                                    <div class="text-2xl">K</div>
+                                    <div class="text-[10px] uppercase tracking-wider mt-1">Black</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-950/60 rounded-2xl p-4 space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Rok założenia:</span>
+                                    <span class="font-bold text-amber-300">2005 r. (Inowrocław)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Specjalizacja:</span>
+                                    <span class="font-bold text-white">Druk offsetowy, cyfrowy i wielki format</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-400">Obszar działania:</span>
+                                    <span class="font-bold text-pink-400">Inowrocław i całe Kujawy</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Kolorowe Kafelki Wyróżników -->
+            <div class="space-y-6">
+                <div class="text-center max-w-2xl mx-auto">
+                    <h2 class="text-3xl font-black text-slate-900">Dlaczego lokalne firmy wybierają CMYK-TĘŻNIĘ?</h2>
+                    <p class="text-slate-600 mt-2">Od ponad dwóch dekad wspieramy przedsiębiorców z Inowrocławia, Kruszwicy, Janikowa i całych Kujaw.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Kafelek 1: Cyjan -->
+                    <div class="rounded-3xl bg-gradient-to-br from-sky-400 to-cyan-600 text-white p-7 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl mb-4">📅</div>
+                        <h3 class="text-xl font-extrabold mb-2">Doświadczenie od 2005 r.</h3>
+                        <p class="text-sky-50 text-sm leading-relaxed">
+                            Działamy w Inowrocławiu już ponad 20 lat. Przeżyliśmy dziesiątki trendów i wiemy, jaki papier oraz format najlepiej sprzedają lokalne usługi.
+                        </p>
+                    </div>
+
+                    <!-- Kafelek 2: Magenta -->
+                    <div class="rounded-3xl bg-gradient-to-br from-pink-500 to-rose-600 text-white p-7 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl mb-4">🖨️</div>
+                        <h3 class="text-xl font-extrabold mb-2">Mistrzowie Poligrafii</h3>
+                        <p class="text-pink-50 text-sm leading-relaxed">
+                            Całą naszą energię i doświadczenie wkładamy w perfekcyjny druk offsetowy, wielki format oraz trwałe gadżety reklamowe dla firm.
+                        </p>
+                    </div>
+
+                    <!-- Kafelek 3: Żółty/Bursztynowy -->
+                    <div class="rounded-3xl bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-900 p-7 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-900/10 flex items-center justify-center text-2xl mb-4">⚡</div>
+                        <h3 class="text-xl font-extrabold mb-2">Błyskawiczne Terminy</h3>
+                        <p class="text-slate-800 text-sm leading-relaxed">
+                            Wizytówki na „wczoraj”? Baner na otwarcie nowego sklepu w weekend? Posiadamy własny park maszynowy na miejscu w Inowrocławiu.
+                        </p>
+                    </div>
+
+                    <!-- Kafelek 4: Ciemny Granat/Czerń -->
+                    <div class="rounded-3xl bg-gradient-to-br from-slate-800 to-slate-950 text-white p-7 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
+                        <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-2xl mb-4">🎨</div>
+                        <h3 class="text-xl font-extrabold mb-2">Projekt do druku w cenie</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Nie masz gotowego pliku PDF ze spadami? Żaden problem! Nasi graficy złożą czytelny, kolorowy projekt ulotki czy wizytówki od zera.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Baner Zaproszeniowy na Kolejną Podstronę -->
+            <div class="rounded-3xl bg-white border-2 border-slate-200 p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
+                <div class="space-y-2 text-center md:text-left">
+                    <span class="inline-block px-3 py-1 rounded-lg bg-pink-100 text-pink-700 font-bold text-xs uppercase tracking-wider">Katalog usług poligraficznych</span>
+                    <h3 class="text-2xl sm:text-3xl font-black text-slate-900">Potrzebujesz ulotek, baneru albo pieczątki?</h3>
+                    <p class="text-slate-600">Zobacz pełną listę naszych materiałów reklamowych dostępnych od ręki w Inowrocławiu.</p>
+                </div>
+                <button onclick="navigateTo('offer')" class="shrink-0 px-8 py-4 rounded-2xl font-extrabold text-white bg-slate-900 hover:bg-[#00AEEF] hover:text-slate-950 transition-colors shadow-md">
+                    Przejdź do Oferty Druku →
+                </button>
+            </div>
+        </section>
+
+
+        <!-- =====================================================================
+             PODSTRONA 2: OFERTA DRUKU
+             ===================================================================== -->
+        <section id="page-offer" class="page-section space-y-10">
+            
+            <!-- Nagłówek Podstrony -->
+            <div class="rounded-3xl bg-gradient-to-r from-[#00AEEF] via-indigo-600 to-[#EC008C] text-white p-8 sm:p-12 shadow-xl">
+                <div class="max-w-3xl space-y-4">
+                    <span class="inline-block px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-xs font-extrabold uppercase tracking-wider">
+                        Poligrafia • Wielki Format • Gadżety
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl font-black tracking-tight">
+                        Nasza Oferta Druku Reklamowego
+                    </h1>
+                    <p class="text-lg text-white/90 leading-relaxed">
+                        Wszystko, co możesz wziąć do ręki, powiesić na ogrodzeniu lub postawić na biurku klienta. Realizujemy małe nakłady cyfrowe oraz duże zamówienia offsetowe.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Siatka Produktów Reklamowych (9 konkretnych pozycji) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Produkt 1 -->
+                <article class="bg-white rounded-3xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">📇</span>
+                            <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold">Bestseller</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Wizytówki Firmowe</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Sztywny karton 350g, druk jedno- lub dwustronny w pełnym kolorze. Opcjonalnie uszlachetnienie folią matową, błyszczącą lub elegancką folią Soft-Touch.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Nakład: od 100 szt.</span>
+                        <button onclick="selectProductForQuote('Wizytówki Firmowe')" class="text-[#00AEEF] hover:underline">Zapytaj o cenę →</button>
+                    </div>
+                </article>
+
+                <!-- Produkt 2 -->
+                <article class="bg-white rounded-3xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">📄</span>
+                            <span class="px-3 py-1 rounded-full bg-pink-50 text-pink-700 text-xs font-bold">Szybki druk</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Ulotki Reklamowe i Składane</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Formaty DL, A6, A5, A4 na papierze kredowym 130g–170g. Idealne do kolportażu na inowrocławskich osiedlach (Rąbin, Piastowskie, Solno) oraz jako menu na wynos.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Nakład: od 50 do 50 000 szt.</span>
+                        <button onclick="selectProductForQuote('Ulotki Reklamowe')" class="text-[#EC008C] hover:underline">Zapytaj o cenę →</button>
+                    </div>
+                </article>
+
+                <!-- Produkt 3 -->
+                <article class="bg-white rounded-3xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🚩</span>
+                            <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold">Wielki format</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Banery Reklamowe Oczkowane</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Wytrzymały materiał Frontlit 510g odporny na deszcz, wiatr i słońce. Zgrzewane krawędzie oraz nierdzewne oczka co 50 cm – gotowe do zawieszenia na płocie.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Dowolny wymiar na metry</span>
+                        <button onclick="selectProductForQuote('Baner Reklamowy')" class="text-amber-600 hover:underline">Zapytaj o cenę →</button>
+                    </div>
+                </article>
+
+                <!-- Produkt 4 -->
+                <article class="bg-white rounded-3xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🖼️</span>
+                            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Od 1 sztuki</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Plakaty i Afisze</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Drukujemy plakaty w formatach A3, A2, B2, A1 oraz B1. Świetne do witryn sklepowych, gablot osiedlowych, na koncerty, festyny i lokalne wydarzenia sportowe.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Papier kredowy lub Blueback</span>
+                        <button onclick="selectProductForQuote('Plakaty Reklamowe')" class="text-emerald-600 hover:underline">Zapytaj o cenę →</button>
+                    </div>
+                </article>
+
+                <!-- Produkt 5 -->
+                <article class="bg-white rounded-3xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🏷️</span>
+                            <span class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold">Dowolny kształt</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Naklejki i Wlepki Wycinane</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Folia samoprzylepna biała lub przezroczysta, cięta ploterowo po dowolnym obrysie. Doskonałe jako etykiety na produkty, opakowania lub naklejki reklamowe.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Na arkuszach lub pojedynczo</span>
+                        <button onclick="selectProductForQuote('Naklejki po obrysie')" class="text-purple-600 hover:underline">Zapytaj o cenę →</button>
+                    </div>
+                </article>
+
+                <!-- Produkt 6 -->
+                <article class="bg-white rounded-3xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🖋️</span>
+                            <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">W 24 godziny</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Pieczątki Firmowe i Kieszonkowe</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Niezawodne automaty Wagraf i Trodat z precyzyjną gumką grawerowaną laserowo. Wykonujemy pieczątki firmowe, imienne, datowniki oraz wymienne poduszki tuszujące.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Różne kolory obudów i tuszu</span>
+                        <button onclick="selectProductForQuote('Pieczątka Firmowa')" class="text-rose-600 hover:underline">Zapytaj o cenę →</button>
+                    </div>
+                </article>
+
+                <!-- Produkt 7 -->
+                <article class="bg-white rounded-3xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🗓️</span>
+                            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">Na cały rok</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Kalendarze Trójdzielne i Biurkowe</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Kalendarze ścienne trójdzielne z wypukłą główką i przesuwnym okienkiem, kalendarze listwowane, piramidki biurkowe oraz listkowe kalendarzyki portfelowe.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Twoje logo na ścianie klienta</span>
+                        <button onclick="selectProductForQuote('Kalendarze Reklamowe')" class="text-indigo-600 hover:underline">Zapytaj o cenę →</button>
+                    </div>
+                </article>
+
+                <!-- Produkt 8 -->
+                <article class="bg-white rounded-3xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-12 h-12 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🎪</span>
+                            <span class="px-3 py-1 rounded-full bg-cyan-50 text-cyan-800 text-xs font-bold">Na targi i biura</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Roll-upy i Potykacze</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Stabilne kasety aluminiowe z wydrukiem na niezwijającym się materiale Blockout (85x200 cm lub 100x200 cm) w zestawie z torbą transportową.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Gotowe do rozłożenia w 30 sek.</span>
+                        <button onclick="selectProductForQuote('Roll-up Reklamowy')" class="text-cyan-700 hover:underline">Zapytaj o cenę →</button>
+                    </div>
+                </article>
+
+                <!-- Produkt 9 -->
+                <article class="bg-white rounded-3xl border border-slate-200 p-7 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">☕</span>
+                            <span class="px-3 py-1 rounded-full bg-orange-50 text-orange-700 text-xs font-bold">Gadżety z logo</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-2">Długopisy, Kubki i Teczki</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Długopisy plastikowe i metalowe z nadrukiem lub grawerem, ceramiczne kubki reklamowe z pełnokolorowym nadrukiem oraz sztywne teczki ofertowe A4.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>Upominki dla Twoich klientów</span>
+                        <button onclick="selectProductForQuote('Gadżety Reklamowe (Kubki/Długopisy)')" class="text-orange-600 hover:underline">Zapytaj o cenę →</button>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+
+        <!-- =====================================================================
+             PODSTRONA 3: O NAS I KONTAKT
+             ===================================================================== -->
+        <section id="page-contact" class="page-section space-y-10">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Lewa kolumna: Historia od 2005 roku + Dane kontaktowe w Inowrocławiu -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Karta O Nas -->
+                    <div class="rounded-3xl bg-white border border-slate-200 p-7 sm:p-8 shadow-sm space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold uppercase tracking-wider">
+                            Nasza Historia • Inowrocław
+                        </div>
+                        <h1 class="text-3xl font-black text-slate-900">
+                            Od 2005 roku drukujemy dla Kujaw
+                        </h1>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Agencja Reklamowa i Drukarnia <strong>CMYK-TĘŻNIA</strong> powstała w 2005 roku w Inowrocławiu z prostej pasji do zapachu świeżej farby drukarskiej i dobrze zaprojektowanej reklamy ulicznej.
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Przez ponad 20 lat zrealizowaliśmy tysiące zleceń dla lokalnych piekarni, warsztatów, gabinetów lekarskich, urzędów oraz dużych zakładów przemysłowych. Znasz nasze realizacje z inowrocławskich ulic, targowisk i witryn sklepowych.
+                        </p>
+
+                        <!-- Liczby -->
+                        <div class="grid grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-center">
+                            <div class="p-3 rounded-2xl bg-slate-50">
+                                <div class="text-2xl font-black text-[#00AEEF]">2005</div>
+                                <div class="text-[11px] font-bold text-slate-500">Rok założenia</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50">
+                                <div class="text-2xl font-black text-[#EC008C]">20+</div>
+                                <div class="text-[11px] font-bold text-slate-500">Lat w branży</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50">
+                                <div class="text-2xl font-black text-amber-500">100%</div>
+                                <div class="text-[11px] font-bold text-slate-500">Poligrafii</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Karta Kontaktowa -->
+                    <div class="rounded-3xl bg-slate-900 text-white p-7 sm:p-8 shadow-xl space-y-5">
+                        <h2 class="text-2xl font-black flex items-center gap-2">
+                            <span>📍</span> Punkt Obsługi Klienta
+                        </h2>
+                        
+                        <ul class="space-y-4 text-sm">
+                            <li class="flex items-start gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">🏢</span>
+                                <div>
+                                    <div class="text-slate-400 text-xs">Adres drukarni w Inowrocławiu:</div>
+                                    <div class="font-bold text-base">ul. Królowej Jadwigi 24, 88-100 Inowrocław</div>
+                                    <div class="text-xs text-amber-300 mt-0.5">(Deptak – wejście od podwórza, wygodny podjazd po odbiór paczek)</div>
+                                </div>
+                            </li>
+
+                            <li class="flex items-start gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">📞</span>
+                                <div>
+                                    <div class="text-slate-400 text-xs">Telefon bezpośredni:</div>
+                                    <div class="font-bold text-base">+48 52 357 44 10 / +48 604 812 905</div>
+                                </div>
+                            </li>
+
+                            <li class="flex items-start gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">✉️</span>
+                                <div>
+                                    <div class="text-slate-400 text-xs">E-mail do przesyłania plików do druku:</div>
+                                    <div class="font-bold text-base text-[#00AEEF]">druk@cmyk-teznia.pl</div>
+                                </div>
+                            </li>
+
+                            <li class="flex items-start gap-3">
+                                <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">🕒</span>
+                                <div>
+                                    <div class="text-slate-400 text-xs">Godziny otwarcia:</div>
+                                    <div class="font-bold">Poniedziałek – Piątek: 8:00 – 16:30</div>
+                                    <div class="text-xs text-slate-400">Sobota i Niedziela: nieczynne</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- Prawa kolumna: Interaktywny Formularz Szybkiej Wyceny Druku -->
+                <div class="lg:col-span-7">
+                    <div id="quote-box" class="rounded-3xl bg-white border-2 border-slate-200 p-7 sm:p-10 shadow-lg">
+                        <div class="space-y-2 mb-6">
+                            <span class="inline-block px-3 py-1 rounded-lg bg-pink-100 text-pink-700 font-bold text-xs uppercase tracking-wider">
+                                Bezpłatna kalkulacja w 2 godziny
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Formularz Szybkiej Wyceny Druku</h2>
+                            <p class="text-slate-600 text-sm">
+                                Wypełnij krótki formularz – podaj co chcesz wydrukować i w jakim nakładzie, a my odeślemy gotową wycenę wraz z terminem realizacji.
+                            </p>
+                        </div>
+
+                        <!-- Formularz -->
+                        <form id="quote-form" onsubmit="handleQuoteSubmit(event)" class="space-y-5" novalidate>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="client-name" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+                                        Imię i nazwisko / Nazwa firmy *
+                                    </label>
+                                    <input type="text" id="client-name" required placeholder="np. Jan Kowalski / Auto-Serwis Inowrocław"
+                                        class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#00AEEF] focus:ring-2 focus:ring-[#00AEEF]/20 outline-none transition-all text-sm font-medium">
+                                </div>
+
+                                <div>
+                                    <label for="client-contact" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+                                        Telefon lub adres e-mail *
+                                    </label>
+                                    <input type="text" id="client-contact" required placeholder="np. 600 123 456 lub biuro@firma.pl"
+                                        class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#EC008C] focus:ring-2 focus:ring-[#EC008C]/20 outline-none transition-all text-sm font-medium">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="product-type" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+                                        Co chcesz wydrukować? *
+                                    </label>
+                                    <select id="product-type" class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#00AEEF] focus:ring-2 focus:ring-[#00AEEF]/20 outline-none transition-all text-sm font-bold text-slate-800">
+                                        <option value="Wizytówki Firmowe">Wizytówki Firmowe</option>
+                                        <option value="Ulotki Reklamowe">Ulotki Reklamowe / Składane</option>
+                                        <option value="Baner Reklamowy">Baner Reklamowy Oczkowany</option>
+                                        <option value="Plakaty Reklamowe">Plakaty / Afisze</option>
+                                        <option value="Naklejki po obrysie">Naklejki i Wlepki Wycinane</option>
+                                        <option value="Pieczątka Firmowa">Pieczątka Firmowa / Datownik</option>
+                                        <option value="Kalendarze Reklamowe">Kalendarze Trójdzielne / Biurkowe</option>
+                                        <option value="Roll-up Reklamowy">Roll-up / Potykacz</option>
+                                        <option value="Gadżety Reklamowe (Kubki/Długopisy)">Gadżety z nadrukiem (Kubki, Długopisy, Teczki)</option>
+                                        <option value="Inny druk reklamowy">Inny druk reklamowy</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="quantity" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+                                        Szacowany nakład / Wymiar *
+                                    </label>
+                                    <input type="text" id="quantity" required placeholder="np. 500 szt. lub baner 300x100 cm"
+                                        class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition-all text-sm font-medium">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="notes" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+                                    Dodatkowe uwagi (np. czy potrzebny jest projekt graficzny?)
+                                </label>
+                                <textarea id="notes" rows="4" placeholder="Opisz krótko swój pomysł. Napisz, czy masz już gotowy plik do druku, czy mamy przygotować projekt od zera..."
+                                    class="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none transition-all text-sm font-medium"></textarea>
+                            </div>
+
+                            <!-- Komunikat błędu walidacji (ukryty domyślnie) -->
+                            <div id="form-error" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-sm font-bold">
+                                ⚠️ Uzupełnij wymagane pola oznaczone gwiazdką (*), abyśmy mogli przygotować wycenę.
+                            </div>
+
+                            <button type="submit" class="w-full py-4 px-6 rounded-2xl font-black text-base text-white bg-gradient-to-r from-[#00AEEF] via-[#EC008C] to-amber-500 hover:opacity-95 shadow-lg transition-all transform hover:-translate-y-0.5">
+                                Wyślij zapytanie o wycenę druku 🚀
+                            </button>
+                        </form>
+
+                        <!-- Komunikat potwierdzenia wysłania (ukryty domyślnie) -->
+                        <div id="form-success" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-400 p-6 sm:p-8 text-center space-y-4">
+                            <div class="w-16 h-16 rounded-full bg-emerald-500 text-white flex items-center justify-center text-3xl mx-auto shadow-md">
+                                ✓
+                            </div>
+                            <h3 class="text-2xl font-black text-slate-900">Dziękujemy! Zapytanie trafiło na drukarnię.</h3>
+                            <p id="success-summary" class="text-slate-700 text-sm leading-relaxed max-w-lg mx-auto">
+                                Nasz dział obsługi klienta w Inowrocławiu już liczy koszty druku. Skontaktujemy się z Tobą najszybciej jak to możliwe!
+                            </p>
+                            <div class="pt-2">
+                                <button onclick="resetQuoteForm()" class="px-6 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white hover:bg-slate-800 transition-colors">
+                                    Wyślij kolejne zapytanie
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- STOPKA -->
+    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="text-center md:text-left space-y-1">
+                    <div class="text-white font-black text-lg">
+                        CMYK<span class="text-[#EC008C]">-</span>TĘŻNIA • Drukarnia & Agencja Reklamowa
+                    </div>
+                    <p class="text-xs text-slate-400">
+                        ul. Królowej Jadwigi 24, 88-100 Inowrocław • Działamy nieprzerwanie od 2005 roku.
+                    </p>
+                </div>
+
+                <!-- Szybkie linki w stopce -->
+                <div class="flex flex-wrap justify-center gap-4 text-xs font-bold">
+                    <button onclick="navigateTo('home')" class="hover:text-[#00AEEF] transition-colors">Strona Główna</button>
+                    <span>•</span>
+                    <button onclick="navigateTo('offer')" class="hover:text-[#EC008C] transition-colors">Oferta Druku</button>
+                    <span>•</span>
+                    <button onclick="navigateTo('contact')" class="hover:text-amber-300 transition-colors">O nas i Kontakt</button>
+                </div>
+            </div>
+            
+            <div class="mt-8 pt-6 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-slate-500">
+                <p>© 2005–2026 CMYK-TĘŻNIA Inowrocław. Wszelkie prawa zastrzeżone.</p>
+                <p>Specjalizacja: Poligrafia, Wielki Format, Pieczątki, Gadżety Reklamowe.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LOGIKA JAVASCRIPT (Obsługa 3 podstron i formularza wyceny) -->
+    <script>
+        /**
+         * Przełącza aktywną podstronę bez przeładowywania przeglądarki
+         * @param {string} pageId - 'home', 'offer' lub 'contact'
+         * @param {boolean} scrollToForm - czy przewinąć bezpośrednio do formularza wyceny
+         */
+        function navigateTo(pageId, scrollToForm = false) {
+            // 1. Ukryj wszystkie sekcje podstron
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach(sec => sec.classList.remove('active'));
+
+            // 2. Pokaż wybraną podstronę
+            const targetSection = document.getElementById(`page-${pageId}`);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // 3. Zaktualizuj aktywne style przycisków w nawigacji Desktop
+            const navButtons = {
+                home: document.getElementById('nav-home'),
+                offer: document.getElementById('nav-offer'),
+                contact: document.getElementById('nav-contact')
+            };
+
+            Object.keys(navButtons).forEach(key => {
+                const btn = navButtons[key];
+                if (!btn) return;
+                if (key === pageId) {
+                    btn.className = 'nav-btn px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 bg-slate-900 text-white shadow-sm';
+                } else {
+                    btn.className = 'nav-btn px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 text-slate-700 hover:bg-slate-100';
+                }
+            });
+
+            // 4. Zaktualizuj aktywne style w menu mobilnym
+            const mobButtons = {
+                home: document.getElementById('mob-nav-home'),
+                offer: document.getElementById('mob-nav-offer'),
+                contact: document.getElementById('mob-nav-contact')
+            };
+
+            Object.keys(mobButtons).forEach(key => {
+                const btn = mobButtons[key];
+                if (!btn) return;
+                if (key === pageId) {
+                    btn.className = 'mob-nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white';
+                } else {
+                    btn.className = 'mob-nav-btn w-full text-left px-4 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100';
+                }
+            });
+
+            // 5. Przewiń na górę strony lub do formularza wyceny
+            if (scrollToForm && pageId === 'contact') {
+                setTimeout(() => {
+                    const quoteBox = document.getElementById('quote-box');
+                    if (quoteBox) {
+                        quoteBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }, 80);
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        /**
+         * Przełącza widoczność menu mobilnego
+         */
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        /**
+         * Przenosi użytkownika z karty konkretnego produktu do formularza wyceny
+         * i automatycznie wybiera dany produkt na liście rozwijanej
+         */
+        function selectProductForQuote(productName) {
+            navigateTo('contact', true);
+            const selectEl = document.getElementById('product-type');
+            if (selectEl) {
+                selectEl.value = productName;
+            }
+            // Ustaw fokus na polu nakładu dla wygody użytkownika
+            setTimeout(() => {
+                const qtyInput = document.getElementById('quantity');
+                if (qtyInput) qtyInput.focus();
+            }, 350);
+        }
+
+        /**
+         * Obsługuje walidację i wysłanie formularza wyceny druku
+         */
+        function handleQuoteSubmit(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('client-name').value.trim();
+            const contact = document.getElementById('client-contact').value.trim();
+            const product = document.getElementById('product-type').value;
+            const quantity = document.getElementById('quantity').value.trim();
+            const errorBox = document.getElementById('form-error');
+
+            // Prosta walidacja wymaganych pól
+            if (!name || !contact || !quantity) {
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+
+            // Ukryj formularz i pokaż spersonalizowane potwierdzenie
+            document.getElementById('quote-form').classList.add('hidden');
+            const successBox = document.getElementById('form-success');
+            const summaryText = document.getElementById('success-summary');
+
+            summaryText.innerHTML = `
+                Przyjęliśmy zapytanie od <strong>${escapeHtml(name)}</strong> dotyczące produktu: 
+                <span class="font-bold text-[#EC008C]">${escapeHtml(product)}</span> (nakład/wymiar: <strong>${escapeHtml(quantity)}</strong>). 
+                Wycenę prześlemy na podany kontakt: <strong>${escapeHtml(contact)}</strong>.
+            `;
+
+            successBox.classList.remove('hidden');
+        }
+
+        /**
+         * Resetuje formularz, aby umożliwić wysłanie kolejnego zapytania
+         */
+        function resetQuoteForm() {
+            document.getElementById('quote-form').reset();
+            document.getElementById('form-success').classList.add('hidden');
+            document.getElementById('quote-form').classList.remove('hidden');
+        }
+
+        /**
+         * Zabezpieczenie tekstu wyświetlanego w podsumowaniu przed znakami specjalnymi HTML
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
